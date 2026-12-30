@@ -25,3 +25,27 @@ jobs:
       - run: tests/smoke.sh
         env:
           GH_TOKEN: ${{ github.token }}
+
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: msys2/setup-msys2@v2
+        id: msys2
+        with:
+          msystem: UCRT64
+          install: >-
+            make diffutils curl tar git mingw-w64-ucrt-x86_64-gcc
+            mingw-w64-ucrt-x86_64-ruby mingw-w64-ucrt-x86_64-openssl
+      - uses: jdx/mise-action@v5
+        with:
+          install: false
+          cache: false
+      - run: mise plugins link spinel .
+      - run: ./tests/windows.ps1
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SPINEL_MSYS2_ROOT: ${{ steps.msys2.outputs.msys2-location }}

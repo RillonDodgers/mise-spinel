@@ -1,16 +1,9 @@
 function PLUGIN:PreInstall(ctx)
-    local v = ctx.version
-    assert(v:match("^%d%d%d%d%.%d%d%.%d%d$") or v:match("^%d%d%d%d%.%d%d%.%d%d%.%d+$"),
-        "Expected a dated Spinel release")
-    local name = "spinel-" .. v .. ".tar.xz"
-    local cmd = require("cmd")
-    local digest = cmd.exec("gh api repos/matz/spinel/releases/tags/" .. v ..
-        [[ --jq '.assets[] | select(.name == "]] .. name .. [[") | .digest']])
-    local sha = digest:match("^sha256:(%x+)%s*$")
-    assert(sha and #sha == 64, "Missing SHA-256 for " .. name)
-    return {
-        version = v,
-        url = "https://github.com/matz/spinel/releases/download/" .. v .. "/" .. name,
-        sha256 = sha,
-    }
+    if RUNTIME.osType == "windows" and RUNTIME.archType ~= "amd64" then
+        error("Native Spinel requires Windows x64", 0)
+    end
+    local releases = require("releases")
+    local archive = releases.archive(releases.get(ctx.version))
+    assert(archive and archive.version == ctx.version, "Missing Spinel archive or SHA-256 for " .. ctx.version)
+    return archive
 end

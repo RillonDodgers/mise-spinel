@@ -1,4 +1,5 @@
 function PLUGIN:PostInstall(ctx)
+    if RUNTIME.osType == "windows" then return require("msys2").install(ctx.rootPath) end
     local cmd = require("cmd")
     -- Snapshot the extracted files before creating the build directory.
     -- Installing directly to the final prefix preserves upstream's absolute links.
