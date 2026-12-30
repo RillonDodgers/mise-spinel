@@ -3,6 +3,42 @@
 Install [Spinel](https://github.com/matz/spinel), the Ruby ahead-of-time compiler,
 and its project tool `spin` with mise on macOS, Linux or Windows x64.
 
+## macOS and Linux
+
+Use a recent mise (tested with 2026.12.16), GNU Make, a C compiler, and
+[GitHub CLI](https://cli.github.com/) authenticated with `gh auth login` or
+`GH_TOKEN`. On macOS the Xcode Command Line Tools supply make and Clang.
+Spinel 2026.12.22.1 runs a Ruby generator that requires Prism during the build.
+Check with `ruby -rprism -e 'puts RUBY_VERSION'`. Ruby 3.4+ includes Prism.
+
+Install the plugin once with mise.
+
+```sh
+mise plugins install vfox:spinel https://github.com/RillonDodgers/mise-spinel.git
+mise ls-remote spinel
+```
+
+Then in your Ruby project:
+
+```sh
+mise use spinel@latest
+mise exec -- spinel --version
+mise exec -- spinel hello.rb -o hello
+./hello
+```
+
+To pin both the build dependency and the compiler in `mise.toml`:
+
+```toml
+[tools]
+ruby = "3.4"
+spinel = "2026.12.22.1"
+```
+
+Run `mise install`. If Ruby is already available on PATH, only the Spinel
+entry is needed. The plugin declares Ruby as a dependency so mise can install
+a configured Ruby first.
+
 ## Windows x64
 
 Spinel translates Ruby to C. [MSYS2](https://www.msys2.org/) supplies the
@@ -89,42 +125,6 @@ The plugin adds the UCRT64 tools to PATH and sets `SPINEL_SHELL` for
 `spin`. [Native Windows support](https://github.com/matz/spinel/blob/master/docs/windows.md)
 is community-maintained. Mise's experimental `spinel:owner/repo` backend
 is unavailable on Windows.
-
-## macOS and Linux
-
-Use a recent mise (tested with 2026.12.16), GNU Make, a C compiler, and
-[GitHub CLI](https://cli.github.com/) authenticated with `gh auth login` or
-`GH_TOKEN`. On macOS the Xcode Command Line Tools supply make and Clang.
-Spinel 2026.12.22.1 runs a Ruby generator that requires Prism during the build.
-Check with `ruby -rprism -e 'puts RUBY_VERSION'`. Ruby 3.4+ includes Prism.
-
-Install the plugin once with mise.
-
-```sh
-mise plugins install vfox:spinel https://github.com/RillonDodgers/mise-spinel.git
-mise ls-remote spinel
-```
-
-Then in your Ruby project:
-
-```sh
-mise use spinel@latest
-mise exec -- spinel --version
-mise exec -- spinel hello.rb -o hello
-./hello
-```
-
-To pin both the build dependency and the compiler in `mise.toml`:
-
-```toml
-[tools]
-ruby = "3.4"
-spinel = "2026.12.22.1"
-```
-
-Run `mise install`. If Ruby is already available on PATH, only the Spinel
-entry is needed. The plugin declares Ruby as a dependency so mise can install
-a configured Ruby first.
 
 ## Using the experimental spinel: backend
 
