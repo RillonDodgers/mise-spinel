@@ -1,14 +1,17 @@
 $ErrorActionPreference = 'Stop'
 $PSNativeCommandUseErrorActionPreference = $true
 mise use ruby@4.1
-$ruby = (mise which ruby).Trim()
+function Get-RubyPath {
+    (mise exec -- ruby -rrbconfig -e 'puts File.realpath(RbConfig.ruby)').Trim()
+}
+$ruby = Get-RubyPath
 mise exec -- ruby --version
 $version = (mise latest spinel).Trim()
 if (!$version) { throw 'No Spinel releases found' }
 $tool = "spinel@$version"
 mise use $tool
-$activeRuby = (mise exec -- ruby -rrbconfig -e 'puts RbConfig.ruby').Trim()
-if ((Resolve-Path $activeRuby).Path -ne (Resolve-Path $ruby).Path) {
+$activeRuby = Get-RubyPath
+if ($activeRuby -ne $ruby) {
     throw "Expected $ruby, found $activeRuby after enabling Spinel"
 }
 $prefix = (mise where $tool).Trim()
