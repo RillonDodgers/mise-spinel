@@ -39,7 +39,7 @@ jobs:
           msystem: UCRT64
           install: >-
             make diffutils curl tar git mingw-w64-ucrt-x86_64-gcc
-            mingw-w64-ucrt-x86_64-ruby mingw-w64-ucrt-x86_64-openssl
+            mingw-w64-ucrt-x86_64-openssl
       - uses: jdx/mise-action@v5
         with:
           install: false
