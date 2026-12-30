@@ -3,45 +3,92 @@
 Install [Spinel](https://github.com/matz/spinel), the Ruby ahead-of-time compiler,
 and its project tool `spin` with mise on macOS, Linux or Windows x64.
 
-## Windows x64 prerequisites
+## Windows x64
 
-Spinel turns Ruby into C, then uses GCC to make a native Windows executable.
-[MSYS2](https://www.msys2.org/) provides GCC and the shell used to build
-[Spinel's Windows port](https://github.com/matz/spinel/blob/master/docs/windows.md).
-Windows does not include MSYS2 by default. If you installed Ruby with
-[mise](https://mise.jdx.dev/lang/ruby.html#windows), keep using it. That
-installation supplies Ruby without installing a Devkit. Check for an
-existing MSYS2 installation with `mise exec -- ridk version` in PowerShell.
+Spinel translates Ruby to C. [MSYS2](https://www.msys2.org/) supplies the
+GCC compiler that turns that C into a Windows executable, plus the Bash
+shell used to build Spinel. Keep MSYS2 installed after setup.
 
-1. Install mise 2026.12.16 or newer and the [GitHub CLI](https://cli.github.com/).
-   Run `gh auth login` in PowerShell if you haven't signed in.
-2. If you already have RubyInstaller with Devkit, check `ridk version` for
-   an MSYS2 directory. Otherwise run the [MSYS2 installer](https://www.msys2.org/)
-   and keep the default `C:\msys64` location.
-3. Open **MSYS2 UCRT64** from the Start menu (or `ucrt64.exe` in that directory).
-   UCRT64 selects the 64-bit Windows toolchain. Run this command in that
-   terminal to install the tools with MSYS2's package manager.
+### 1. Install MSYS2 from PowerShell
+
+Windows and mise-managed Ruby don't include MSYS2 by default. You can
+keep your existing Ruby. If you use RubyInstaller with Devkit, run
+`ridk version` to find its MSYS2 directory and skip the download if present.
+
+Otherwise, install MSYS2 with Windows Package Manager in **PowerShell**.
+
+```powershell
+winget install --exact --id MSYS2.MSYS2
+```
+
+If you don't have `winget`, download the **x86_64 installer** from
+[msys2.org](https://www.msys2.org/), run it, and keep the default
+`C:\msys64` location.
+
+### 2. Install the build tools in MSYS2 UCRT64
+
+Open **MSYS2 UCRT64** from the Start menu or launch
+`C:\msys64\ucrt64.exe`. UCRT64 selects the 64-bit Windows toolchain.
+Run the following commands in that terminal. Start by updating MSYS2.
+
+```sh
+pacman -Syu
+```
+
+If the update asks to close the terminal, confirm, reopen **MSYS2 UCRT64**,
+and [run the update again](https://www.msys2.org/docs/updating/).
+Then install the packages used by the Windows CI build.
 
 ```sh
 pacman -S --needed make diffutils curl tar git mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-openssl
 ```
 
-The plugin checks for a RubyInstaller Devkit beside Ruby on PATH, then
-`C:\msys64`. To select another installation, set `$env:SPINEL_MSYS2_ROOT`
-in PowerShell to the directory containing `usr` and `ucrt64` before installing.
-Keep MSYS2 installed for compiling programs. Switch back to PowerShell,
-open the folder containing your `main.rb`, and run
+Verify that the terminal prints `UCRT64`, `/ucrt64/bin/gcc`, and `/usr/bin/make`.
+
+```sh
+echo "$MSYSTEM"
+command -v gcc
+command -v make
+```
+
+### 3. Install Spinel in PowerShell
+
+Switch back to **PowerShell** and open your project directory. Use
+[mise](https://mise.jdx.dev/) 2026.12.16 or newer and the
+[GitHub CLI](https://cli.github.com/). Run `gh auth login` if needed.
+
+The plugin detects a RubyInstaller Devkit beside Ruby on PATH or the
+default `C:\msys64` installation. For a custom location, set the root
+directory containing both `usr` and `ucrt64` in the same PowerShell session
+before installing. Replace this example path with yours.
+
+```powershell
+$env:SPINEL_MSYS2_ROOT = 'D:\Tools\msys64'
+```
+
+Skip that variable for the default installation. Run the following commands
+to install the plugin and select Ruby and Spinel for the project. If your
+project already uses Ruby with Prism, you can skip `mise use ruby@4.1`.
 
 ```powershell
 mise plugins install vfox:spinel https://github.com/RillonDodgers/mise-spinel.git
 mise use ruby@4.1
 mise use spinel@latest
+mise exec -- spinel --version
+```
+
+The first build can take several minutes. To compile and run an existing
+`main.rb` from PowerShell, use
+
+```powershell
 mise exec -- spinel main.rb -o main.exe
 .\main.exe
 ```
 
-The plugin exposes the UCRT64 tools on PATH and sets `SPINEL_SHELL` for
-`spin`. The experimental `spinel:owner/repo` backend is unavailable on Windows.
+The plugin adds the UCRT64 tools to PATH and sets `SPINEL_SHELL` for
+`spin`. [Native Windows support](https://github.com/matz/spinel/blob/master/docs/windows.md)
+is community-maintained. Mise's experimental `spinel:owner/repo` backend
+is unavailable on Windows.
 
 ## macOS and Linux
 
