@@ -39,6 +39,14 @@ function msys2.install(path)
         mkdir .build-source
         mv -- "${files[@]}" .build-source/
         cd .build-source
+        # Older releases redirect GCC probes to NUL, a literal file in MSYS2 sh.
+        # Read stdin instead. Spinel's Windows shim maps /dev/null for cmd.exe.
+        if grep -qF -- '-x c NUL 2>NUL' src/main.c; then
+            sed -i -e 's|-x c NUL 2>NUL|-x c - </dev/null 2>/dev/null|g' \
+                   -e 's|const char \*nul = "NUL";|const char *nul = "/dev/null";|' \
+                   -e 's|-x c %s 2>%s", cc_cmd, nul, nul|-x c - <%s 2>%s", cc_cmd, nul, nul|' \
+                   -e 's|-x c %s >%s 2>\&1", cc_cmd, nul, nul|-x c - <%s >%s 2>\&1", cc_cmd, nul, nul|' src/main.c
+        fi
         make -j4 bin/spin
         test -x bin/spinel.exe
         test -x bin/spin.exe
