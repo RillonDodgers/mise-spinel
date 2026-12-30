@@ -50,8 +50,8 @@ function msys2.install(path)
         cd ..
         rm -rf .build-source lib/pch
         bin/spinel.exe --version
+        printf "%s" "$(cygpath -m /)" > msys2-root
     ]], opts)
-    file.write(file.join_path(path, "msys2-root"), root)
 end
 
 return msys2

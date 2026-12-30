@@ -1,1 +1,1 @@
-PLUGIN = { name = "spinel", version = "0.1.0", depends = { "ruby" } }
+PLUGIN = { name = "spinel", version = "0.2.0", depends = { "ruby" } }

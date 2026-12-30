@@ -1,9 +1,34 @@
 # mise-spinel
 
 Install [Spinel](https://github.com/matz/spinel), the Ruby ahead-of-time compiler,
-and its project tool `spin` with mise on macOS or Linux.
+and its project tool `spin` with mise on macOS, Linux or Windows x64.
 
-## Install
+## Windows x64 prerequisites
+
+Native Windows support uses [Spinel's community-maintained port](https://github.com/matz/spinel/blob/master/docs/windows.md).
+Use mise 2026.12.16 or newer, an authenticated GitHub CLI, and
+[MSYS2](https://www.msys2.org/). In the **UCRT64** terminal, install the build tools.
+
+```sh
+pacman -S --needed make diffutils curl tar git mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-ruby mingw-w64-ucrt-x86_64-openssl
+```
+
+The plugin checks for a RubyInstaller Devkit beside Ruby on PATH, then
+`C:\msys64`. To select another installation, set `$env:SPINEL_MSYS2_ROOT`
+in PowerShell to the directory containing `usr` and `ucrt64` before installing.
+Keep MSYS2 installed for compiling programs. From PowerShell, run
+
+```powershell
+mise plugins install vfox:spinel https://github.com/RillonDodgers/mise-spinel.git
+mise use spinel@latest
+mise exec -- spinel main.rb -o main.exe
+.\main.exe
+```
+
+The plugin exposes the UCRT64 tools on PATH and sets `SPINEL_SHELL` for
+`spin`. The experimental `spinel:owner/repo` backend is unavailable on Windows.
+
+## macOS and Linux
 
 Use a recent mise (tested with 2026.12.16), GNU Make, a C compiler, and
 [GitHub CLI](https://cli.github.com/) authenticated with `gh auth login` or
@@ -63,13 +88,13 @@ entrypoint = "try.rb"
 The Lua hooks query stable dated releases with `gh api`, including patch
 tags. For each install, mise checks the selected tarball against the SHA-256
 reported by GitHub. The official archive bundles Prism and RBS sources.
-The plugin runs `make -j4 install` with the mise version directory as its
+On Unix the plugin runs `make -j4 install` with the mise version directory as its
 prefix, then removes the source and build tree. The installed headers and
-runtime libraries remain available for compilation. No sudo is needed.
+runtime libraries remain available for compilation. On Windows it builds `bin/spin` and its compiler and runtime dependencies, keeping the native directory layout without symlinks. No sudo is needed.
 
 ## Test
 
 From a local checkout, run `mise plugins link spinel "$PWD"`, then run `tests/smoke.sh` for the latest release or
 `tests/smoke.sh 2026.12.22.1` for a specific version. The test checks
 discovery, installation, cleanup, PATH, and the output of a compiled Ruby
-program. CI runs it on fresh Ubuntu and macOS runners.
+program. CI runs it on fresh Ubuntu and macOS runners. Windows CI runs `tests/windows.ps1` from PowerShell.
